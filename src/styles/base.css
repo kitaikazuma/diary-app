@@ -1,0 +1,70 @@
+/*全体に共通する見た目*/
+
+:root {
+    /*色を変数にしておくと後から変えやすい*/
+    --bg: #ffffff;
+    --text: #222222;
+    --border: #d0d0d0;
+    --accent: #4a90d9;
+    --today-bg: #e8f0fe;
+    --muted: #666666;
+    --hover-bg: #ddd;
+}
+
+/*ダークモードの端末では、色を切り替える*/
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: 1c1c1e;
+        --text: #f0f0f0;
+        --border: #444444;
+        --accent: #6aaeea;
+        --today-bg: #26384f;
+        --muted: #aaaaaa;
+    }
+}
+
+* {
+    box-sizing: border-box; /* 余白や枠線を含めた幅で計算する */
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family:
+        system-ui,
+        -apple-system,
+        "Hiragino Sans",
+        "Noto Sans JP",
+        sans-serif;
+    line-height: 1.6;
+}
+
+/*画面全体の幅を絞って、中央に置く*/
+#app {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+/*ボタン・入力欄のスタイル*/
+button,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+button,
+select {
+    min-height: 44px;
+    padding: 0 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: var(--hover-bg);
+}

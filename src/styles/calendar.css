@@ -1,0 +1,62 @@
+/* カレンダーの見た目  */
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.calendar__weekday {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.calendar__day {
+    /*クリックできる目印*/
+    cursor: pointer;
+    min-height: 56px;
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 6px;
+}
+
+.calendar__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.calendar__day--today {
+    background: var(--today-bg);
+    font-weight: bold;
+}
+
+.calendar__day--has-entry {
+    position: relative;
+}
+
+/*日記がある日の目印*/
+.calendar__day--has-entry::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/*スマホ画面調整*/
+@media (max-width: 600px) {
+    .calendar {
+        gap: 2px;
+    }
+
+    .calendar__day {
+        min-height: 48px;
+        padding: 2px;
+        font-size: 0.9rem;
+    }
+}

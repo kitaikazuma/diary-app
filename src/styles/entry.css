@@ -1,0 +1,16 @@
+/*entry用のcss*/
+
+.entry__maintext {
+    width: 100%;
+    min-height: 240px;
+    padding: 8px;
+    box-sizing: border-box;
+    /*スマホで入力時に画面が拡大されるのを防ぐ*/
+    font-size: 16px;
+}
+
+.entry__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
