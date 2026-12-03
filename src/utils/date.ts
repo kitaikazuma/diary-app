@@ -37,3 +37,37 @@ export function addMonths(
     const d = new Date(year, month + diff, 1);
     return { year: d.getFullYear(), month: d.getMonth() };
 }
+
+//YYYY-MM-DDの文字列から分割したnumber型変数にする関数
+function parseDateString(date: string): Date {
+    //年月日を分ける
+    const [yStr, mStr, dStr] = date.split("-");
+    //string型をnumber型に変える
+    const y = Number(yStr);
+    const m = Number(mStr);
+    const d = Number(dStr);
+    return new Date(y, m - 1, d);
+}
+
+//週の開始(月曜日)を求める関数
+export function getWeekStart(date: string): string {
+    //渡された日付を取得
+    const target = parseDateString(date);
+    //何曜日か取得
+    const weekday = target.getDay();
+    //月曜から何日目かを求める
+    const weekStartDay = (weekday + 6) % 7;
+    //月曜日の日付にする
+    target.setDate(target.getDate() - weekStartDay);
+    return toDateString(target);
+}
+
+//日付に指定の日付を足した日付を返す関数
+export function addDays(date: string, days: number): string {
+    //渡された日付を取得
+    const target = parseDateString(date);
+    //渡された日付からdays分ずらす
+    target.setDate(target.getDate() + days);
+    //ずらした日付を返す
+    return toDateString(target);
+}

@@ -22,3 +22,24 @@ export interface Entry {
 // 保存時に渡す形(id・作成日時・更新日時は api 側で自動で付ける)
 //Omit<A,'x'|'y'>は型Aからxとyを除いた方を作る書き方
 export type EntryInput = Omit<Entry, "id" | "createdAt" | "updatedAt">;
+
+//週次サマリー1週間分
+export interface WeeklySummary {
+    weekStart: string;
+    did: string;
+    regret: string;
+    growth: string;
+    stuck: string;
+    worry: string;
+    advice: string;
+    entryCount: string;
+    model: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+// 編集できる6項目
+export type WeeklySummaryFields = Pick<
+    WeeklySummary,
+    "did" | "regret" | "growth" | "stuck" | "worry" | "advice"
+>;

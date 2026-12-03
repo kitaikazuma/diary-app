@@ -2,6 +2,7 @@ import { renderCalendar } from "../components/calendar";
 import { getEntriesByMonth, importEntries } from "../api/entries";
 import { downloadBackup, parseBackup } from "../api/backup";
 import { signOut } from "../api/auth";
+import { getTodayString, getWeekStart } from "../utils/date";
 
 //関数の外に置くことで画面を切り替えても値が残る
 const now = new Date();
@@ -60,6 +61,12 @@ export function renderCalendarView(container: HTMLElement, opptions: CalendarVie
     importBtn.textContent = "インポート";
     importBtn.addEventListener("click", () => fileInput.click()); //ボタンを押したらfileInputを開く
 
+    //ウィークリー画面移行ボタン
+    const weekBtn = document.createElement("button");
+    weekBtn.textContent = "今週のまとめ";
+    weekBtn.addEventListener("click", () => {
+        location.hash = `#/week/${getWeekStart(getTodayString())}`;
+    });
     //ログアウトボタン
     const logoutBtn = document.createElement("button");
     logoutBtn.textContent = "ログアウト";
@@ -93,6 +100,7 @@ export function renderCalendarView(container: HTMLElement, opptions: CalendarVie
 
     toolsArea.appendChild(exportBtn);
     toolsArea.appendChild(importBtn);
+    toolsArea.appendChild(weekBtn);
     toolsArea.appendChild(logoutBtn);
 
     draw();

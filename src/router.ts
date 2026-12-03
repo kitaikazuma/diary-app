@@ -2,6 +2,8 @@ import { getSession } from "./api/auth";
 import { renderLoginView } from "./views/loginView";
 import { renderCalendarView } from "./views/calendarView";
 import { renderEntryView } from "./views/entryView";
+import { getWeekStart } from "./utils/date";
+import { renderWeeklyView } from "./views/weeklyView";
 
 export function startRouter(app: HTMLElement): void {
     const render = async () => {
@@ -25,6 +27,19 @@ export function startRouter(app: HTMLElement): void {
         } else {
             //ログアウト時にもログイン画面を描画
             renderCalendarView(app, { onLogout: render });
+        }
+
+        //ウィークリー画面
+        const weekMatch = hash.match(/^#\/week\/(\d{4}-\d{2}-\d{2})$/);
+        if (weekMatch) {
+            const date = weekMatch[1];
+            const monday = getWeekStart(date);
+            if (monday !== date) {
+                location.hash = `#/week/${monday}`;
+                return;
+            }
+            renderWeeklyView(app, date);
+            return;
         }
     };
 

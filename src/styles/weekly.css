@@ -1,0 +1,46 @@
+/*ウィークリー画面のデザイン*/
+
+.weekly__nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.weekly__label {
+    margin-top: 16px;
+    font-weight: bold;
+}
+
+.weekly__textarea {
+    width: 100%;
+    min-height: 96px;
+    padding: 8px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.weekly__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.weekly__info {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.weekly__empty {
+    margin: 24px 0 12px;
+}
+
+.weekly__message {
+    margin-top: 12px;
+}
+
+.weekly__message--error {
+    color: #d33;
+}
