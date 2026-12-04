@@ -71,3 +71,16 @@ export function addDays(date: string, days: number): string {
     //ずらした日付を返す
     return toDateString(target);
 }
+
+//'2026-11-30' → '11月30日'
+export function formatMonthDay(date: string): string {
+    const [, m, d] = date.split("-");
+    return `${Number(m)}月${Number(d)}日`;
+}
+
+//例：2026-12-03→2026年12月3日(木)にする
+export function formatDateWithWeekday(date: string): string {
+    const [y, m, d] = date.split("-").map(Number);
+    const day = ["日", "月", "火", "水", "木", "金", "土"][new Date(y, m - 1, d).getDay()];
+    return `${y}年${m}月${d}日(${day})`;
+}

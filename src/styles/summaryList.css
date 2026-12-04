@@ -1,0 +1,49 @@
+.list__nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.list__title {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+.list__month-title {
+    margin: 20px 0 8px;
+    font-weight: bold;
+    color: var(--muted);
+}
+.list__card {
+    display: block;
+    margin-bottom: 8px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+.list__card:hover {
+    background: var(--today-bg);
+}
+.list__card-range {
+    font-weight: bold;
+}
+.list__card-count {
+    margin-left: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.list__card-preview {
+    margin-top: 4px;
+    overflow-wrap: anywhere; /* 長い文字列でも、はみ出さずに折り返す */
+}
+.list__message {
+    margin: 24px 0;
+}
+.list__message--error {
+    color: #d33;
+}
+.list__more {
+    width: 100%;
+    margin-top: 12px;
+}

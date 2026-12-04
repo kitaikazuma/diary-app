@@ -88,6 +88,7 @@ export function renderCalendar(container: HTMLElement, options: CalendarOptions)
     const beforeMonthBtn = document.createElement("button");
     beforeMonthBtn.textContent = "＜";
     beforeMonthBtn.className = "header-next-btn";
+
     //タイトル
     const title = document.createElement("span");
     title.className = "header-title";

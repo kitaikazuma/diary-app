@@ -14,3 +14,31 @@
     gap: 8px;
     margin-top: 12px;
 }
+
+.entry__mode {
+    display: flex;
+    gap: 4px;
+    margin: 12px 0;
+}
+
+.entry__mode-btn {
+    flex: 1;
+}
+
+.entry__mode-btn--active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+.entry__field-label {
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+.entry__field-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 8px;
+    font-size: 16px;
+}

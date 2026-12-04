@@ -5,8 +5,8 @@ const SATISFACTION_LABELS: Record<number, string> = {
     5: "大満足",
     4: "満足",
     3: "普通",
-    2: "不満",
-    1: "大不満",
+    2: "やや不満",
+    1: "不満",
 };
 
 // サーバー側は UTC で統一して、日付の計算をする
@@ -70,8 +70,8 @@ const SYSTEM_PROMPT = `あなたは、ユーザーの1週間の日記を読ん�
 - 日本語で書く
 - 強い苦痛や、自分を傷つけることをうかがわせる記述があれば、アドバイスの中で、身近な人や専門の相談先に話すことを、やさしく勧める`;
 
-// Gemini API のエラー(ステータスを持つ)
-class GeminiError extends Error {
+// AI の API のエラー(ステータスを持つ)
+class AIError extends Error {
     status: number;
     constructor(status: number, message: string) {
         super(message);
@@ -79,53 +79,40 @@ class GeminiError extends Error {
     }
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// 混雑(503)や上限(429)のときだけ、少し待ってやり直す。
-// それでもだめなら、次のモデル(予備)を試す。使ったモデルの名前も返す
-async function callGeminiWithRetry(
-    apiKey: string,
-    models: string[],
-    userText: string,
-): Promise<{ text: string; model: string }> {
-    let lastError: unknown;
-    for (const model of models) {
-        for (let attempt = 0; attempt < 2; attempt++) {
-            try {
-                return { text: await callGemini(apiKey, model, userText), model };
-            } catch (e) {
-                lastError = e;
-                const retryable = e instanceof GeminiError && (e.status === 503 || e.status === 429);
-                if (!retryable) throw e; // 混雑以外のエラー(キーの間違いなど)は、すぐ止める
-                await sleep(2000 * (attempt + 1)); // 2秒、4秒と、待つ時間を延ばす
-            }
-        }
-    }
-    throw lastError;
-}
-
-async function callGemini(apiKey: string, model: string, userText: string): Promise<string> {
-    const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-            body: JSON.stringify({
-                systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-                contents: [{ role: "user", parts: [{ text: userText }] }],
-                generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
-            }),
+async function callOpenAI(apiKey: string, model: string, userText: string): Promise<string> {
+    const res = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
         },
-    );
+        body: JSON.stringify({
+            model,
+            instructions: SYSTEM_PROMPT, // AI への指示(システムプロンプト)
+            input: userText, // 日記
+            max_output_tokens: 8192,
+            store: false, // OpenAI 側に、応答を保存しない
+        }),
+    });
+
     if (!res.ok) {
         // 日記の内容はログに出さない。エラーの理由だけ記録する
         const err = await res.json().catch(() => null);
-        console.error("Gemini API error", res.status, err?.error?.message);
-        throw new GeminiError(res.status, "AI_REQUEST_FAILED");
+        console.error("OpenAI API error", res.status, err?.error?.code, err?.error?.message);
+        throw new AIError(res.status, "AI_REQUEST_FAILED");
     }
+
     const data = await res.json();
-    const text: string = (data?.candidates?.[0]?.content?.parts ?? [])
-        .map((p: { text?: string }) => p.text ?? "")
+    if (data?.status === "incomplete") {
+        console.error("OpenAI response incomplete", data?.incomplete_details?.reason);
+    }
+
+    // 返事の中から、文章の部分だけを取り出す
+    const text: string = (data?.output ?? [])
+        .filter((item: { type?: string }) => item.type === "message")
+        .flatMap((item: { content?: { type?: string; text?: string }[] }) => item.content ?? [])
+        .filter((c: { type?: string }) => c.type === "output_text")
+        .map((c: { text?: string }) => c.text ?? "")
         .join("");
     if (!text) throw new Error("AI_EMPTY_RESPONSE");
     return text;
@@ -150,10 +137,11 @@ function parseSummary(text: string) {
 
 export default {
     fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
-        const apiKey = Deno.env.get("GEMINI_API_KEY");
-        const model = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.7-flash";
-        if (!apiKey) {
-            return Response.json({ error: "サーバーの設定(GEMINI_API_KEY)がありません" }, { status: 500 });
+        const apiKey = Deno.env.get("OPENAI_API_KEY");
+        const model = Deno.env.get("OPENAI_MODEL");
+        if (!apiKey || !model) {
+            console.error("missing env", { key: !!apiKey, model: !!model });
+            return Response.json({ error: "サーバーの設定が足りません" }, { status: 500 });
         }
 
         // 送られてきた週の開始日を確認する(月曜の日付であること)
@@ -165,7 +153,10 @@ export default {
             addDays(weekStart, 0) !== weekStart ||
             parseDate(weekStart).getUTCDay() !== 1
         ) {
-            return Response.json({ error: "週の開始日(月曜日)の形式が正しくありません" }, { status: 400 });
+            return Response.json(
+                { error: "週の開始日(月曜日)の形式が正しくありません" },
+                { status: 400 },
+            );
         }
         const weekEnd = addDays(weekStart, 6);
 
@@ -184,23 +175,19 @@ export default {
             return Response.json({ error: "この週の日記がありません" }, { status: 422 });
         }
 
-        
-        // AI にまとめてもらう(混雑のときは、やり直して、予備のモデルも試す)
+        // AI にまとめてもらう
         let summary;
-        let usedModel = model;
         try {
             const userText =
                 `<diary>\n${formatEntries(entries as EntryRow[])}\n</diary>\n\n` +
                 `${weekStart} から ${weekEnd} までの1週間の日記です。振り返りをまとめてください。`;
-            const fallback = Deno.env.get("GEMINI_FALLBACK_MODEL");
-            const models = fallback ? [model, fallback] : [model];
-            const result = await callGeminiWithRetry(apiKey, models, userText);
-            summary = parseSummary(result.text);
-            usedModel = result.model;
+            summary = parseSummary(await callOpenAI(apiKey, model, userText));
         } catch (e) {
             console.error("summary generation error", (e as Error).message);
             return Response.json(
-                { error: "AIによるまとめの作成に失敗しました。時間をおいて、もう一度試してください" },
+                {
+                    error: "AIによるまとめの作成に失敗しました。時間をおいて、もう一度試してください",
+                },
                 { status: 502 },
             );
         }
@@ -213,12 +200,14 @@ export default {
                     week_start: weekStart,
                     ...summary,
                     entry_count: entries.length,
-                    model:usedModel,
+                    model,
                     updated_at: new Date().toISOString(),
                 },
                 { onConflict: "user_id,week_start" },
             )
-            .select("week_start, did, regret, growth, stuck, worry, advice, entry_count, model, created_at, updated_at")
+            .select(
+                "week_start, did, regret, growth, stuck, worry, advice, entry_count, model, created_at, updated_at",
+            )
             .single();
         if (saveError) {
             console.error("summary save error", saveError.message);

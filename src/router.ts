@@ -4,6 +4,7 @@ import { renderCalendarView } from "./views/calendarView";
 import { renderEntryView } from "./views/entryView";
 import { getWeekStart } from "./utils/date";
 import { renderWeeklyView } from "./views/weeklyView";
+import { renderSummaryListView } from "./views/summaryListView";
 
 export function startRouter(app: HTMLElement): void {
     const render = async () => {
@@ -40,6 +41,12 @@ export function startRouter(app: HTMLElement): void {
             }
             renderWeeklyView(app, date);
             return;
+        }
+
+        //サマリーリスト画面
+        const listMatch = hash.match(/^#\/summaries/);
+        if (listMatch) {
+            renderSummaryListView(app);
         }
     };
 

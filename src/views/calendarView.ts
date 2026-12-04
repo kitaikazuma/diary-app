@@ -3,21 +3,65 @@ import { getEntriesByMonth, importEntries } from "../api/entries";
 import { downloadBackup, parseBackup } from "../api/backup";
 import { signOut } from "../api/auth";
 import { getTodayString, getWeekStart } from "../utils/date";
+import { renderSearchResults } from "../components/searchResults";
 
 //関数の外に置くことで画面を切り替えても値が残る
 const now = new Date();
 let viewYear = now.getFullYear();
 let viewMonth = now.getMonth(); // 0始まり
+//
+let searchQuery: string = "";
+//パネルを開いているか
+let searchOpen: boolean = false;
 
 type CalendarViewOptions = {
     onLogout: () => void;
 };
 
 export function renderCalendarView(container: HTMLElement, opptions: CalendarViewOptions): void {
+    //検索欄追加
+    const searchForm = document.createElement("form");
+    searchForm.className = "calendar-search";
+    //検索欄
+    const searchInput = document.createElement("input");
+    searchInput.type = "search";
+    searchInput.className = "calendar-search__input";
+    searchInput.placeholder = "日記を検索";
+    searchInput.value = searchQuery;
+    //検索ボタン
+    const searchBtn = document.createElement("button");
+    searchBtn.type = "submit";
+    searchBtn.textContent = "検索";
+    //クリアボタン
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.textContent = "×";
+    clearBtn.setAttribute("aria-label", "検索を止める");
+
+    searchForm.appendChild(searchInput);
+    searchForm.appendChild(searchBtn);
+    searchForm.appendChild(clearBtn);
+
     //ボタン用の箱とカレンダー用の箱を作る
     const calendarArea = document.createElement("div");
     const toolsArea = document.createElement("div");
     toolsArea.className = "calendar-tools";
+
+    //検索パネル用の箱
+    //検索欄とパネルを入れる箱
+    const searchWrap = document.createElement("div");
+    searchWrap.className = "calendar-search-wrap";
+    //結果を表示するパネル
+    const resultsArea = document.createElement("div");
+    resultsArea.className = "calendar-search-results";
+    //背景を押したときに処理をする用のパネル
+    const backdrop = document.createElement("div");
+    backdrop.className = "calendar-search-backdrop";
+    searchWrap.appendChild(searchForm);
+    searchWrap.appendChild(resultsArea);
+
+    container.appendChild(backdrop);
+    container.appendChild(searchWrap);
     container.appendChild(calendarArea);
     container.appendChild(toolsArea);
 
@@ -67,6 +111,15 @@ export function renderCalendarView(container: HTMLElement, opptions: CalendarVie
     weekBtn.addEventListener("click", () => {
         location.hash = `#/week/${getWeekStart(getTodayString())}`;
     });
+
+    //サマリーリスト遷移ボタン
+    const summaryListBtn = document.createElement("button");
+    summaryListBtn.textContent = "一覧";
+    //ボタンのイベント登録
+    summaryListBtn.addEventListener("click", () => {
+        location.hash = "#/summaries";
+    });
+
     //ログアウトボタン
     const logoutBtn = document.createElement("button");
     logoutBtn.textContent = "ログアウト";
@@ -98,10 +151,81 @@ export function renderCalendarView(container: HTMLElement, opptions: CalendarVie
         }
     });
 
+    //パネルに表示している検索キーワード(同じキーワードなら、読み込み直さない)
+    let renderedQuery = "";
+
+    //パネルを開く
+    function openSearch(): void {
+        if (searchQuery === "") return;
+        searchOpen = true;
+        resultsArea.hidden = false;
+        backdrop.hidden = false;
+        if (renderedQuery !== searchQuery) {
+            renderedQuery = searchQuery;
+            renderSearchResults(resultsArea, searchQuery);
+        }
+    }
+
+    //パネルを閉じる
+    function closeSearch(): void {
+        searchOpen = false;
+        resultsArea.hidden = true;
+        backdrop.hidden = true;
+    }
+
+    //検索ボタン
+    searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        searchQuery = searchInput.value.trim();
+        clearBtn.hidden = searchQuery === "";
+        renderedQuery = "";
+        if (searchQuery === "") {
+            closeSearch();
+        } else {
+            openSearch();
+        }
+    });
+
+    //キーワードを消して閉じる
+    clearBtn.addEventListener("click", () => {
+        searchQuery = "";
+        searchInput.value = "";
+        renderedQuery = "";
+        clearBtn.hidden = true;
+        closeSearch();
+        searchInput.focus();
+    });
+
+    //パネルの外を押したら、閉じる
+    backdrop.addEventListener("click", closeSearch);
+
+    //Escキーで閉じる
+    searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeSearch();
+    });
+
+    //検索欄を押したとき、キーワードが残っていれば、パネルをもう一度開く
+    searchInput.addEventListener("focus", () => {
+        if (searchQuery !== "" && searchInput.value.trim() === searchQuery) openSearch();
+    });
+
+    //最初の表示
+    clearBtn.hidden = searchQuery === "";
+    if (searchOpen && searchQuery !== "") {
+        openSearch();
+    } else {
+        closeSearch();
+    }
+
     toolsArea.appendChild(exportBtn);
     toolsArea.appendChild(importBtn);
     toolsArea.appendChild(weekBtn);
+    toolsArea.appendChild(summaryListBtn);
     toolsArea.appendChild(logoutBtn);
 
     draw();
+    //表示後検索キーワードを初期化する
+    renderedQuery = "";
+    //表示後まだフラグが立ってたら検索結果パネルを開く
+    if (searchOpen) openSearch();
 }

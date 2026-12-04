@@ -1,7 +1,7 @@
 //週のまとめ画面
 import { generateSummary, getSummary, updateSummary } from "../api/summaries";
 import type { WeeklySummaryFields } from "../types/diary";
-import { addDays } from "../utils/date";
+import { addDays, formatMonthDay } from "../utils/date";
 import "../styles/weekly.css";
 
 //6つの項目(キーと、表示名)
@@ -13,12 +13,6 @@ const FIELDS: { key: keyof WeeklySummaryFields; label: string }[] = [
     { key: "worry", label: "悩み" },
     { key: "advice", label: "アドバイス" },
 ];
-
-//'2026-11-30' → '11月30日'
-function formatMonthDay(date: string): string {
-    const [, m, d] = date.split("-");
-    return `${Number(m)}月${Number(d)}日`;
-}
 
 export async function renderWeeklyView(container: HTMLElement, weekStart: string): Promise<void> {
     //前の表示を消す(まとめを作ったあとの、作り直しにも使う)
@@ -94,7 +88,10 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
     try {
         summary = await getSummary(weekStart);
     } catch {
-        showMessage("まとめの読み込みに失敗しました。通信状況を確認して、ページを更新してください", true);
+        showMessage(
+            "まとめの読み込みに失敗しました。通信状況を確認して、ページを更新してください",
+            true,
+        );
         return;
     }
 

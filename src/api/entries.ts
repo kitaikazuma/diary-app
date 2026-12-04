@@ -1,6 +1,7 @@
 import type { Entry, EntryInput, EntryMode, Satisfaction } from "../types/diary";
 import { supabase } from "./supabase";
 import { addMonths, makeDateString } from "../utils/date";
+import { escapeLike, splitTerms } from "../utils/text";
 
 // 取得する列(user_id は、画面では使わないので除く)
 const COLUMNS =
@@ -60,8 +61,8 @@ export async function getEntriesByMonth(year: number, month: number): Promise<En
     const { data, error } = await supabase
         .from("entries")
         .select(COLUMNS)
-        .gte("date", start)   // start 以上
-        .lt("date", end)      // end 未満(翌月1日は含めない)
+        .gte("date", start) // start 以上
+        .lt("date", end) // end 未満(翌月1日は含めない)
         .order("date");
     if (error) throw error;
     return (data as EntryRow[]).map(toEntry);
@@ -69,10 +70,7 @@ export async function getEntriesByMonth(year: number, month: number): Promise<En
 
 // 全件を日付順に取得
 export async function getAllEntries(): Promise<Entry[]> {
-    const { data, error } = await supabase
-        .from("entries")
-        .select(COLUMNS)
-        .order("date");
+    const { data, error } = await supabase.from("entries").select(COLUMNS).order("date");
     if (error) throw error;
     return (data as EntryRow[]).map(toEntry);
 }
@@ -94,7 +92,7 @@ export async function saveEntry(input: EntryInput): Promise<Entry> {
                 tags: input.tags,
                 updated_at: new Date().toISOString(),
             },
-            { onConflict: "user_id,date" }
+            { onConflict: "user_id,date" },
         )
         .select(COLUMNS)
         .single();
@@ -138,4 +136,24 @@ export async function importEntries(entries: Entry[]): Promise<number> {
     const { error } = await supabase.from("entries").upsert(rows, { onConflict: "user_id,date" });
     if (error) throw error;
     return targets.length;
+}
+
+//キーワードで検索する。スペースで区切るとすべての語を含む日記だけになる
+export async function searchEntries(query: string, limit = 30, offset = 0): Promise<Entry[]> {
+    //entriesからCOLUMNSを取得する
+    let q = supabase.from("entries").select(COLUMNS);
+    //検索文字列から分割したキーワードを１つずつ取り出す
+    for (const term of splitTerms(query)) {
+        //特殊文字や大文字小文字区別せずに一致条件を入れる
+        q = q.ilike("search_text", `%${escapeLike(term)}%`);
+    }
+    //date列と取得範囲を指定してsupabaseへ送信
+    const { data, error } = await q
+        //data列を新しい日付順に並べる
+        .order("date", { ascending: false })
+        //offset番目からlimit番目までの範囲を取得する
+        .range(offset, offset + limit - 1);
+    if (error) throw error;
+    //取得したDB配列をEntryRow[]として返す
+    return (data as EntryRow[]).map(toEntry);
 }

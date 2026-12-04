@@ -8,6 +8,7 @@ type SummaryRow = {
     week_start: string;
     did: string;
     regret: string;
+    insight: string;
     growth: string;
     stuck: string;
     worry: string;
@@ -23,6 +24,7 @@ function toSummary(row: SummaryRow): WeeklySummary {
         weekStart: row.week_start,
         did: row.did,
         regret: row.regret,
+        insight: row.insight,
         growth: row.growth,
         stuck: row.stuck,
         worry: row.stuck,
@@ -70,4 +72,15 @@ export async function updateSummary(weekStart: string, fields: WeeklySummaryFiel
         .update({ ...fields, updated_at: new Date().toISOString() })
         .eq("week_start", weekStart);
     if (error) throw error;
+}
+
+//まとめを新しい州から順に取得する関数　limit:件数 offset何件目から ※52は約１年分
+export async function getSummaries(limit: 52, offset = 0): Promise<WeeklySummary[]> {
+    const { data, error } = await supabase
+        .from("weekly_summaries")
+        .select(COLUMNS)
+        .order("week_start", { ascending: false }) //新しい順
+        .range(offset, offset + limit - 1); //offset件目からlimit件目まで
+    if (error) throw error;
+    return (data as SummaryRow[]).map(toSummary);
 }

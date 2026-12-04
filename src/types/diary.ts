@@ -28,6 +28,7 @@ export interface WeeklySummary {
     weekStart: string;
     did: string;
     regret: string;
+    insight: string;
     growth: string;
     stuck: string;
     worry: string;
@@ -43,3 +44,5 @@ export type WeeklySummaryFields = Pick<
     WeeklySummary,
     "did" | "regret" | "growth" | "stuck" | "worry" | "advice"
 >;
+
+export type EntryFields = Pick<WeeklySummary, "did" | "regret" | "insight" | "worry">;
