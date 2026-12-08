@@ -42,3 +42,32 @@
     padding: 8px;
     font-size: 16px;
 }
+
+/*タグの見た目*/
+.entry__tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0px 12px;
+}
+
+.entry__tag {
+    border: none;
+    border-radius: 8px;
+    background-color: var(--today-bg);
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.entry__tag-delete {
+    border: none;
+    margin: 0 8px;
+    background: transparent;
+}
+
+.entry__tag-input {
+    width: 50%;
+    height: 24px;
+    border-radius: 8px;
+    border: 1px solid;
+}

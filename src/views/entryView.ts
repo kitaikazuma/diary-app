@@ -18,12 +18,27 @@ const TEMPLATE_FIELDS: {
     { key: "worry", label: "悩み・モヤモヤ", placeholder: "" },
 ];
 
-export async function renderEntryView(container: HTMLElement, date: string): Promise<void> {
+//
+type EntryViewOptions = {
+    onSaved?: () => void;
+    onDeleted?: () => void;
+};
+
+export type EntryViewHandle = {
+    isDirty: () => boolean;
+};
+
+export async function renderEntryView(
+    container: HTMLElement,
+    date: string,
+    options?: EntryViewOptions,
+): Promise<EntryViewHandle> {
     //日記があるか確認する
     const existing = await getEntry(date); //なければnull
 
     //すでにある日記はその記述方法で開く。なければ前回選んだ方法で開く
     let currentMode: EntryMode = existing?.mode ?? (await getInputMode());
+
     //各要素を作る
     //戻る
     const backBtn = document.createElement("button");
@@ -55,7 +70,7 @@ export async function renderEntryView(container: HTMLElement, date: string): Pro
     const satisfactionSelect = document.createElement("select");
     satisfactionSelect.className = "entry__satisfaction";
     //プルダウンの中身
-    const options = [
+    const _options = [
         ["", "未選択"],
         ["1", "不満"],
         ["2", "やや不満"],
@@ -63,13 +78,94 @@ export async function renderEntryView(container: HTMLElement, date: string): Pro
         ["4", "満足"],
         ["5", "大満足"],
     ];
-    for (const [value, label] of options) {
+    for (const [value, label] of _options) {
         const opt = document.createElement("option");
         opt.value = value;
         opt.textContent = label;
         satisfactionSelect.appendChild(opt);
     }
     satisfactionSelect.value = existing?.satisfaction ? String(existing.satisfaction) : ""; //既存の値を選ぶ
+
+    //タグ
+    //すでにある日記のtagがあれば取得
+    let tagValues: string[] = existing?.tags ?? [];
+    //入力欄
+    const tagInput = document.createElement("input");
+    tagInput.type = "text";
+    tagInput.className = "entry__tag-input";
+    tagInput.placeholder = "タグを入力してEnter  例：#趣味 等";
+    //タグ関係を入れる箱
+    const tagArea = document.createElement("div");
+    tagArea.className = "entry__tags";
+    //タグを並べる箱
+    const tagList = document.createElement("div");
+    tagList.className = "entry__tag-list";
+
+    //---タグを並べていく関数---//
+    function renderTags() {
+        //表示されてるタグを掃除する
+        tagList.textContent = "";
+        //
+        for (const t of tagValues) {
+            //タグを表示する用の箱
+            const tagEl = document.createElement("div");
+            tagEl.className = "entry__tag";
+            //タグの文字を表示する要素
+            const tagtext = document.createElement("div");
+            tagtext.textContent = t;
+            tagtext.className = "entry__tag-text";
+            //タグを消すボタン　×
+            const tagDeleteBtn = document.createElement("button");
+            tagDeleteBtn.textContent = "×";
+            tagDeleteBtn.type = "button";
+            tagDeleteBtn.setAttribute("aria-label", `タグ${t}を削除`);
+            tagDeleteBtn.className = "entry__tag-delete";
+            //バツボタンのイベント登録
+            tagDeleteBtn.addEventListener("click", () => {
+                tagValues = tagValues.filter((s) => s !== t);
+                renderTags();
+            });
+            //箱に要素を入れる
+            tagEl.appendChild(tagtext);
+            tagEl.appendChild(tagDeleteBtn);
+            tagList.appendChild(tagEl);
+        }
+    }
+    //-------//
+    //enterキーで追加するようにする
+    tagInput.addEventListener("keydown", (e) => {
+        //押したキーがEnterではないのなら終わる||変換中なら何もしない
+        if (e.key !== "Enter" || e.isComposing) return;
+        //勝手にリロードなどをされないようにする
+        e.preventDefault();
+        //タグを追加する関数
+        addTagFromInput();
+    });
+
+    //タグを追加する処理
+    function addTagFromInput() {
+        //文の前後の空白を取る
+        const tagTrim = tagInput.value.trim();
+        //入力欄の先頭の#を取る　※正規表現 /.../囲った範囲が正規表現 ^文字の先頭 # #という文字 +直前の物が1回以上続く
+        const newTag = tagTrim.replace(/^#+/, "");
+        //文字列が空白なら終わり
+        if (newTag === "") return;
+        //includesは()の物があるか確認 あればtrueが返る
+        if (tagValues.includes(newTag)) return;
+        if (tagValues.length >= 10) return;
+        //...はスプレッド構文→配列をばらして並べる。　その後newTagを足す
+        tagValues = [...tagValues, newTag];
+        //tagInputを初期化
+        tagInput.value = "";
+        //タグが変わったので描画更新
+        renderTags();
+    }
+
+    //タグを並べる
+    renderTags();
+
+    tagArea.appendChild(tagInput);
+    tagArea.appendChild(tagList);
 
     //記述欄の箱
     //自由記述の箱
@@ -149,13 +245,19 @@ export async function renderEntryView(container: HTMLElement, date: string): Pro
     actions.appendChild(deleteBtn);
 
     //コンテナに各要素を入れる
-    container.appendChild(backBtn);
+    //PC版なら入れない
+    if (options === undefined) {
+        container.appendChild(backBtn);
+    }
     container.appendChild(title);
     container.appendChild(modeSwitch);
     container.appendChild(satisfactionSelect);
     container.appendChild(freeArea);
     container.appendChild(templateArea);
+    container.appendChild(tagArea);
     container.appendChild(actions);
+
+    let savedSnapshot = makeSnapshot();
 
     //戻るボタンの処理
     backBtn.addEventListener("click", () => {
@@ -170,6 +272,9 @@ export async function renderEntryView(container: HTMLElement, date: string): Pro
             fields[key] = el.value;
         }
 
+        //入力中のタグを保存
+        addTagFromInput();
+
         saveBtn.disabled = true;
         try {
             await saveEntry({
@@ -181,9 +286,22 @@ export async function renderEntryView(container: HTMLElement, date: string): Pro
                     satisfactionSelect.value === ""
                         ? null
                         : (Number(satisfactionSelect.value) as Satisfaction),
-                tags: existing?.tags ?? [],
+                tags: tagValues,
             });
-            location.hash = "#/"; // 成功したときだけ、カレンダーに戻る
+            //保存したら記録を更新する
+            savedSnapshot = makeSnapshot();
+            //PCとスマホで処理を分ける
+            if (options?.onSaved) {
+                //onSavedを呼ぶ
+                options.onSaved();
+                saveBtn.textContent = "保存しました";
+                saveBtn.disabled = false;
+                setTimeout(() => {
+                    saveBtn.textContent = "保存";
+                }, 1500);
+            } else {
+                location.hash = "#/"; // 成功したときだけ、カレンダーに戻る
+            }
         } catch {
             alert("保存に失敗しました。通信状況を確認して、もう一度試してください");
             saveBtn.disabled = false;
@@ -195,9 +313,38 @@ export async function renderEntryView(container: HTMLElement, date: string): Pro
         if (!confirm("この日の日記を削除しますか？")) return;
         try {
             await deleteEntry(date);
-            location.hash = "#/";
+            //PCとスマホで処理を分ける
+            if (options?.onDeleted) {
+                //onDeletedを呼ぶ
+                options.onDeleted();
+            } else {
+                location.hash = "#/"; // 成功したときだけ、カレンダーに戻る
+            }
         } catch {
             alert("削除に失敗しました。通信状況を確認して、もう一度試してください");
         }
     });
+
+    //本文・日記の4項目・満足度・タグを一つの文字列にまとめる関数
+    function makeSnapshot() {
+        //元の日記から必要項目を抽出
+        const fields = { did: "", regret: "", insight: "", worry: "" };
+        for (const { key, el } of inputs) {
+            fields[key] = el.value;
+        }
+        //１まとまりの構造体にする
+        const obj = {
+            body: mainText.value,
+            fields: fields,
+            satisfaction: satisfactionSelect.value,
+            tags: tagValues,
+            pending: tagInput.value,
+        };
+        //必要項目を１つの文字列にする
+        return JSON.stringify(obj);
+    }
+
+    return {
+        isDirty: () => makeSnapshot() !== savedSnapshot,
+    };
 }

@@ -1,0 +1,30 @@
+/* ボタン類の並び */
+.calendar-tools {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+/* メニューの箱(位置の基準) */
+.calendar-menu-wrap {
+    position: relative;
+    z-index: 10; /* 透明な板(9)より手前 */
+    margin-left: auto; /* 右端に寄せる */
+}
+
+/* 開くメニュー(上向き) */
+.calendar-menu-panel {
+    position: absolute;
+    top: 100%; /* ボタンの上に出す */
+    right: 0;
+    margin-bottom: 4px;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}

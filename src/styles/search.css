@@ -77,3 +77,17 @@
     inset: 0;
     z-index: 9; /* 検索欄(10)より後ろ、カレンダーより手前 */
 }
+
+.search__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.search__tag {
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background-color: var(--today-bg);
+}

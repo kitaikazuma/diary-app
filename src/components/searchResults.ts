@@ -9,8 +9,17 @@ import "../styles/search.css";
 //1回に読み込む数
 const PAGE_SIZE = 30;
 
+//
+type option = {
+    onSelect?: (date: string) => void;
+};
+
 //サーチ結果を描画する関数
-export async function renderSearchResults(container: HTMLElement, query: string): Promise<void> {
+export async function renderSearchResults(
+    container: HTMLElement,
+    query: string,
+    options?: option,
+): Promise<void> {
     //前の表示を消す
     container.innerHTML = "";
 
@@ -50,7 +59,7 @@ export async function renderSearchResults(container: HTMLElement, query: string)
             const entries = await searchEntries(query, PAGE_SIZE, loaded);
             //1件ずつ箱に入れる
             for (const e of entries) {
-                list.appendChild(createCard(e, query));
+                list.appendChild(createCard(e, query, options));
             }
             //取得できた件数を計算
             loaded += entries.length;
@@ -76,11 +85,21 @@ export async function renderSearchResults(container: HTMLElement, query: string)
 }
 
 //1件分のカード作成関数
-function createCard(e: Entry, query: string): HTMLElement {
+function createCard(e: Entry, query: string, options?: option): HTMLElement {
     //すべてを入れる箱ボタン
     const card = document.createElement("a");
     card.className = "search__card";
     card.href = `#/entry/${e.date}`;
+    if (options?.onSelect) {
+        //もしonSelectがあるならイベントを登録
+        card.addEventListener("click", (_event) => {
+            //勝手にリロードなどをしないように設定
+            _event.preventDefault();
+            //onSelectを呼ぶ
+            options.onSelect?.(e.date);
+        });
+    }
+
     //日付
     const date = document.createElement("div");
     date.className = "search__date";
@@ -104,6 +123,22 @@ function createCard(e: Entry, query: string): HTMLElement {
     //cardに入れる
     card.appendChild(date);
     card.appendChild(snippetEl);
+
+    //タグ追加
+    //tagがあるときだけ表示する
+    if (e.tags.length > 0) {
+        const tagBox = document.createElement("div");
+        tagBox.className = "search__tags";
+
+        for (const t of e.tags) {
+            const tagEl = document.createElement("span");
+            tagEl.className = "search__tag";
+            tagEl.textContent = `#${t}`;
+            tagBox.appendChild(tagEl);
+        }
+        card.appendChild(tagBox);
+    }
+
     //cardを返す
     return card;
 }

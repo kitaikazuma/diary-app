@@ -68,3 +68,8 @@ select {
 button:hover {
     background-color: var(--hover-bg);
 }
+
+/*消す場合は強制にする*/
+[hidden] {
+    display: none !important;
+}
