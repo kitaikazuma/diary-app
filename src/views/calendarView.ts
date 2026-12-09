@@ -5,6 +5,7 @@ import { signOut } from "../api/auth";
 import { getTodayString, getWeekStart } from "../utils/date";
 import { renderSearchResults } from "../components/searchResults";
 import { renderEntryView, type EntryViewHandle } from "./entryView";
+import { clearAllDrafts } from "../api/draft";
 
 //関数の外に置くことで画面を切り替えても値が残る
 const now = new Date();
@@ -170,6 +171,7 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
         closeMenu();
         if (!confirm("ログアウトしますか？")) return;
         await signOut();
+        clearAllDrafts();
         options.onLogout(); //ログイン画面を描画する
     });
 
@@ -345,12 +347,12 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
 
     //日付を押したときの確認の処理関数
     function confirmDiscard(): boolean {
-        //変更があるときだけ、確認する
-        if (currentEntry?.isDirty()) {
-            //okならtrue/noならfalse
-            return confirm("未保存の変更があります。破棄しますか？");
-        }
-        //変更がなければ、そのまま移動してよい
+        //日記が無いならtrue
+        if (!currentEntry?.isDirty()) return true;
+        //noを押したらfalse
+        if (!confirm("保存していない変更があります。破棄して移動しますか？")) return false;
+        //保存予約などを消す処理
+        currentEntry.discardDraft(); // ← 足す
         return true;
     }
 

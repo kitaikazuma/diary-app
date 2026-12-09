@@ -5,6 +5,7 @@ import type { EntryFields, EntryMode, Satisfaction } from "../types/diary";
 //css読み込み
 import "../styles/entry.css";
 import { getInputMode, setInputMode } from "../api/settings";
+import { clearDraft, loadDraft, saveDraft, type DraftData } from "../api/draft";
 
 //テンプレ記述用の項目
 const TEMPLATE_FIELDS: {
@@ -26,6 +27,7 @@ type EntryViewOptions = {
 
 export type EntryViewHandle = {
     isDirty: () => boolean;
+    discardDraft: () => void;
 };
 
 export async function renderEntryView(
@@ -39,6 +41,9 @@ export async function renderEntryView(
     //すでにある日記はその記述方法で開く。なければ前回選んだ方法で開く
     let currentMode: EntryMode = existing?.mode ?? (await getInputMode());
 
+    //今の予約番号を入れる変数
+    let draftTimer: number | undefined;
+
     //各要素を作る
     //戻る
     const backBtn = document.createElement("button");
@@ -49,6 +54,24 @@ export async function renderEntryView(
     title.className = "entry__title";
     const [y, m, d] = date.split("-"); // ['2026', '11', '27']
     title.textContent = `${y}年${Number(m)}月${Number(d)}日`; // Number で '01' → 1 に直す
+
+    //書きかけを復元する系の箱
+    const draftbox = document.createElement("div");
+    draftbox.className = "entry__draft-box";
+    draftbox.hidden = true;
+    //復元メッセージ
+    const draftMessage = document.createElement("div");
+    draftMessage.className = "entry__draft-message";
+    draftMessage.textContent = "書きかけを復元しました";
+    //復元するかどうかのボタン
+    const draftDeleteBtn = document.createElement("button");
+    draftDeleteBtn.textContent = "破棄して保存済みに戻す";
+    draftDeleteBtn.type = "button";
+    draftDeleteBtn.className = "entry__draft-delete-btn";
+
+    //箱に入れる
+    draftbox.appendChild(draftMessage);
+    draftbox.appendChild(draftDeleteBtn);
 
     //記述方式切り替えボタンを入れる箱
     const modeSwitch = document.createElement("div");
@@ -124,6 +147,8 @@ export async function renderEntryView(
             tagDeleteBtn.addEventListener("click", () => {
                 tagValues = tagValues.filter((s) => s !== t);
                 renderTags();
+                //変更をローカルに保存
+                scheduleDraftSave();
             });
             //箱に要素を入れる
             tagEl.appendChild(tagtext);
@@ -159,6 +184,8 @@ export async function renderEntryView(
         tagInput.value = "";
         //タグが変わったので描画更新
         renderTags();
+        //変更をローカルに保存
+        scheduleDraftSave();
     }
 
     //タグを並べる
@@ -250,6 +277,7 @@ export async function renderEntryView(
         container.appendChild(backBtn);
     }
     container.appendChild(title);
+    container.appendChild(draftbox);
     container.appendChild(modeSwitch);
     container.appendChild(satisfactionSelect);
     container.appendChild(freeArea);
@@ -258,6 +286,33 @@ export async function renderEntryView(
     container.appendChild(actions);
 
     let savedSnapshot = makeSnapshot();
+
+    //
+    const draft = loadDraft(date);
+    if (draft) {
+        //入力欄に入れる
+        applyValues(draft);
+        //記述モードも戻す
+        applyMode(draft.mode);
+        //戻した後の内容が同じならローカルは消す
+        if (makeSnapshot() === savedSnapshot) {
+            clearDraft(date);
+        } else {
+            draftbox.hidden = false;
+        }
+    }
+
+    //破棄して保存に戻すボタンの処理
+    draftDeleteBtn.addEventListener("click", () => {
+        //保存済みの内容に戻す
+        applyValues(JSON.parse(savedSnapshot));
+        //予約中の保存を止める
+        clearTimeout(draftTimer);
+        //書きかけを消す
+        clearDraft(date);
+        //通知を消す
+        draftbox.hidden = true;
+    });
 
     //戻るボタンの処理
     backBtn.addEventListener("click", () => {
@@ -290,6 +345,12 @@ export async function renderEntryView(
             });
             //保存したら記録を更新する
             savedSnapshot = makeSnapshot();
+            //ローカルに保存する予約を消す
+            clearTimeout(draftTimer);
+            //ローカルストレージを空にする
+            clearDraft(date);
+            //通知を消す
+            draftbox.hidden = true;
             //PCとスマホで処理を分ける
             if (options?.onSaved) {
                 //onSavedを呼ぶ
@@ -313,6 +374,10 @@ export async function renderEntryView(
         if (!confirm("この日の日記を削除しますか？")) return;
         try {
             await deleteEntry(date);
+            //保存の予約を消す
+            clearTimeout(draftTimer);
+            //ローカルの保存を消す
+            clearDraft(date);
             //PCとスマホで処理を分ける
             if (options?.onDeleted) {
                 //onDeletedを呼ぶ
@@ -327,6 +392,12 @@ export async function renderEntryView(
 
     //本文・日記の4項目・満足度・タグを一つの文字列にまとめる関数
     function makeSnapshot() {
+        //必要項目を１つの文字列にする
+        return JSON.stringify(collect());
+    }
+
+    //本文・日記の4項目・満足度・タグを一つにまとめる関数
+    function collect(): Omit<DraftData, "mode" | "savedAt"> {
         //元の日記から必要項目を抽出
         const fields = { did: "", regret: "", insight: "", worry: "" };
         for (const { key, el } of inputs) {
@@ -340,11 +411,61 @@ export async function renderEntryView(
             tags: tagValues,
             pending: tagInput.value,
         };
-        //必要項目を１つの文字列にする
-        return JSON.stringify(obj);
+        return obj;
+    }
+
+    //変更がある場合にローカルストレージに保存する関数
+    function saveDraftNow() {
+        //変更がない場合は、書きかけを消す
+        if (makeSnapshot() === savedSnapshot) {
+            clearDraft(date);
+        } else {
+            //変更がある場合は、書きかけを保存する
+            saveDraft(date, {
+                ...collect(),
+                mode: currentMode,
+                savedAt: new Date().toISOString(),
+            });
+        }
+    }
+
+    //0.5秒たったらsaveDraftNowを呼び出す
+    function scheduleDraftSave() {
+        clearTimeout(draftTimer);
+        draftTimer = window.setTimeout(saveDraftNow, 500);
+    }
+
+    //ローカルストレージに保存されていた入力を入れる
+    function applyValues(v: Omit<DraftData, "mode" | "savedAt">) {
+        //項目をそれぞれ戻していく
+        //本文
+        mainText.value = v.body;
+        //4項目
+        for (const { key, el } of inputs) {
+            el.value = v.fields[key];
+        }
+        //満足度
+        satisfactionSelect.value = v.satisfaction;
+        //タグ
+        tagValues = v.tags;
+        //タグの表示を更新
+        renderTags();
+        //入力途中のタグ
+        tagInput.value = v.pending;
+    }
+
+    //満足度、自由記述欄、テンプレ記述欄、タグに変更があった場合にローカルに保存
+    for (const el of [satisfactionSelect, freeArea, templateArea, tagArea]) {
+        el.addEventListener("input", scheduleDraftSave);
+        el.addEventListener("change", scheduleDraftSave);
     }
 
     return {
         isDirty: () => makeSnapshot() !== savedSnapshot,
+        //ローカル保存を消す
+        discardDraft: () => {
+            clearTimeout(draftTimer);
+            clearDraft(date);
+        },
     };
 }
