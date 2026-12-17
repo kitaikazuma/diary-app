@@ -50,10 +50,13 @@ export async function renderEntryView(
     backBtn.className = "entry__back-btn";
     backBtn.textContent = "＜カレンダー";
     //日付
+    const titlecontainer = document.createElement("div");
+    titlecontainer.className = "entry__title-container";
     const title = document.createElement("div");
     title.className = "entry__title";
     const [y, m, d] = date.split("-"); // ['2026', '11', '27']
     title.textContent = `${y}年${Number(m)}月${Number(d)}日`; // Number で '01' → 1 に直す
+    titlecontainer.appendChild(title);
 
     //書きかけを復元する系の箱
     const draftbox = document.createElement("div");
@@ -276,7 +279,7 @@ export async function renderEntryView(
     if (options === undefined) {
         container.appendChild(backBtn);
     }
-    container.appendChild(title);
+    container.appendChild(titlecontainer);
     container.appendChild(draftbox);
     container.appendChild(modeSwitch);
     container.appendChild(satisfactionSelect);

@@ -13,7 +13,7 @@ type SummaryRow = {
     stuck: string;
     worry: string;
     advice: string;
-    entry_count: string;
+    entry_count: number;
     model: string;
     created_at: string;
     updated_at: string;
@@ -27,7 +27,7 @@ function toSummary(row: SummaryRow): WeeklySummary {
         insight: row.insight,
         growth: row.growth,
         stuck: row.stuck,
-        worry: row.stuck,
+        worry: row.worry,
         advice: row.advice,
         entryCount: row.entry_count,
         model: row.model,

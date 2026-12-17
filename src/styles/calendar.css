@@ -14,7 +14,7 @@
 .calendar__day {
     /*クリックできる目印*/
     cursor: pointer;
-    min-height: 56px;
+    min-height: 80px;
     border: 1px solid var(--border);
     padding: 4px;
     border-radius: 6px;
@@ -48,7 +48,38 @@
     background: var(--accent);
 }
 
+@media (min-width: 768px) {
+    .calendar__layout-container {
+        display: grid;
+        /* 左: 500px で固定、右: 残り全部(縮んでもよい) */
+        grid-template-columns: 500px minmax(0, 1fr);
+        grid-template-rows: auto auto auto minmax(0, 1fr);
+        gap: 12px 24px;
+        height: calc(100dvh - 32px);
+    }
 
+    .calendar__search-wrap,
+    .calendar__area,
+    .calendar__tools {
+        grid-column: 1;
+    }
+
+    .calendar__entry-area {
+        background-color: rgb(255, 255, 255);
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        min-width: 0; /* ← 足す: 中身の幅に押されない */
+        min-height: 0;
+        overflow-y: auto;
+        border-radius: 8px;
+        padding: 4px;
+    }
+
+    .calendar__search-results {
+        right: auto;
+        width: 500px;
+    }
+}
 
 /*スマホ画面調整*/
 @media (max-width: 600px) {

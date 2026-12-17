@@ -14,6 +14,9 @@ const FIELDS: { key: keyof WeeklySummaryFields; label: string }[] = [
     { key: "advice", label: "アドバイス" },
 ];
 
+//日記のサンプルが少ないとする閾値
+const LOW_ENTRY_LIMIT = 2;
+
 export async function renderWeeklyView(container: HTMLElement, weekStart: string): Promise<void> {
     //前の表示を消す(まとめを作ったあとの、作り直しにも使う)
     container.innerHTML = "";
@@ -46,6 +49,11 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
         location.hash = `#/week/${addDays(weekStart, 7)}`;
     });
 
+    //警告文
+    const attention = document.createElement("div");
+    attention.className = "weekly__attention";
+    attention.hidden = true;
+
     const nav = document.createElement("div");
     nav.className = "weekly__nav";
     nav.appendChild(prevWeekBtn);
@@ -66,6 +74,7 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
     container.appendChild(backBtn);
     container.appendChild(nav);
     container.appendChild(message);
+    container.appendChild(attention);
 
     //まとめを AI に作ってもらう処理(「まとめを作る」と「再生成」で使う)
     async function generate(btn: HTMLButtonElement): Promise<void> {
@@ -126,6 +135,11 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
         inputs.push({ key: field.key, el: textarea });
         container.appendChild(label);
         container.appendChild(textarea);
+    }
+
+    if (summary.entryCount < LOW_ENTRY_LIMIT) {
+        attention.textContent = `※日記が${summary.entryCount}件と少ないため、まとめの内容が薄くなることがあります`;
+        attention.hidden = false;
     }
 
     //保存ボタン

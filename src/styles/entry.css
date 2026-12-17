@@ -9,6 +9,19 @@
     font-size: 16px;
 }
 
+.entry__title-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.entry__title {
+    display: inline-block;
+    padding: 0.5em 1em;
+    text-decoration: none;
+    background: #ffffff;
+}
+
 .entry__actions {
     display: flex;
     gap: 8px;
@@ -23,6 +36,14 @@
 
 .entry__mode-btn {
     flex: 1;
+    /*追加*/
+    border: 2px solid;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.entry__satisfaction {
+    text-align: left;
 }
 
 .entry__mode-btn--active {
@@ -32,7 +53,7 @@
 }
 
 .entry__field-label {
-    margin-top: 12px;
+    margin-top: 2px;
     font-weight: bold;
 }
 
@@ -41,33 +62,71 @@
     min-height: 80px;
     padding: 8px;
     font-size: 16px;
+    margin: 4px 0;
 }
 
 /*タグの見た目*/
 .entry__tag-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0px 12px;
+    gap: 6px 8px;
+    margin-top: 4px;
 }
 
 .entry__tag {
+    display: inline-flex;
+    align-items: center;
     border: none;
     border-radius: 8px;
     background-color: var(--today-bg);
-    padding: 4px;
-    display: inline-flex;
-    align-items: center;
+    padding: 0 4px 0 10px;
+}
+
+.entry__tag-text {
+    font-size: 0.9rem;
+    line-height: 1.4;
 }
 
 .entry__tag-delete {
+    min-height: 0;
+    height: 24px;
+    padding: 0 8px;
+    margin: 0;
     border: none;
-    margin: 0 8px;
     background: transparent;
+}
+
+.entry__tag-delete:hover {
+    background-color: transparent;
 }
 
 .entry__tag-input {
     width: 50%;
-    height: 24px;
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 13px;
     border-radius: 8px;
-    border: 1px solid;
+    border: 1px solid var(--border);
+}
+
+@media (min-width: 768px) {
+    /*日記の欄の箱を最低でも欄の高さ一杯にして縦に並べる*/
+    .calendar__entry-area > div {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    /*自由記述の箱　余った高さを受け取る*/
+    .entry__free-area {
+        flex: 1;
+        max-height: 480px;
+        display: flex;
+        flex-direction: column;
+        margin: 8px 0px;
+    }
+    /*本文の欄　箱一杯に広げる*/
+    .entry__maintext {
+        flex: 1;
+        resize: none;
+    }
 }

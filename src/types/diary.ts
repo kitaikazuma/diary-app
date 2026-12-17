@@ -33,7 +33,7 @@ export interface WeeklySummary {
     stuck: string;
     worry: string;
     advice: string;
-    entryCount: string;
+    entryCount: number;
     model: string;
     createdAt: string;
     updatedAt: string;

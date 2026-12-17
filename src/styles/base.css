@@ -42,7 +42,7 @@ body {
 
 /*画面全体の幅を絞って、中央に置く*/
 #app {
-    max-width: 1020px;
+    max-width: 80%;
     margin: 0 auto;
     padding: 16px;
 }

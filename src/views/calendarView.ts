@@ -25,11 +25,11 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
     let currentEntry: EntryViewHandle | null = null;
     //検索欄追加
     const searchForm = document.createElement("form");
-    searchForm.className = "calendar-search";
+    searchForm.className = "calendar__search";
     //検索欄
     const searchInput = document.createElement("input");
     searchInput.type = "search";
-    searchInput.className = "calendar-search__input";
+    searchInput.className = "calendar__search__input";
     searchInput.placeholder = "日記を検索";
     searchInput.value = searchQuery;
     //検索ボタン
@@ -48,20 +48,21 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
 
     //ボタン用の箱とカレンダー用の箱を作る
     const calendarArea = document.createElement("div");
+    calendarArea.className = "calendar__area";
     const toolsArea = document.createElement("div");
-    toolsArea.className = "calendar-tools";
+    toolsArea.className = "calendar__tools";
     //メニューの箱
     const menuWrap = document.createElement("div");
-    menuWrap.className = "calendar-menu-wrap";
+    menuWrap.className = "calendar__menu-wrap";
 
     //メニューボタン
     const menuBtn = document.createElement("button");
-    menuBtn.className = "calendar-menu-btn";
+    menuBtn.className = "calendar__menu-btn";
     menuBtn.textContent = "⋯";
 
     //メニューパネル
     const menuPanel = document.createElement("div");
-    menuPanel.className = "calendar-menu-panel";
+    menuPanel.className = "calendar__menu-panel";
     menuPanel.hidden = true;
 
     menuWrap.appendChild(menuBtn);
@@ -70,13 +71,13 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
     //検索パネル用の箱
     //検索欄とパネルを入れる箱
     const searchWrap = document.createElement("div");
-    searchWrap.className = "calendar-search-wrap";
+    searchWrap.className = "calendar__search-wrap";
     //結果を表示するパネル
     const resultsArea = document.createElement("div");
-    resultsArea.className = "calendar-search-results";
+    resultsArea.className = "calendar__search-results";
     //背景を押したときに処理をする用のパネル
     const backdrop = document.createElement("div");
-    backdrop.className = "calendar-search-backdrop";
+    backdrop.className = "calendar__search-backdrop";
     searchWrap.appendChild(searchForm);
     searchWrap.appendChild(resultsArea);
 
@@ -87,11 +88,16 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
 
     //-------------------//
 
-    container.appendChild(backdrop);
-    container.appendChild(searchWrap);
-    container.appendChild(calendarArea);
-    container.appendChild(toolsArea);
-    container.appendChild(entryArea);
+    //左右分割にする用の箱
+    const layoutContainer = document.createElement("div");
+    layoutContainer.className = "calendar__layout-container";
+
+    layoutContainer.appendChild(backdrop);
+    layoutContainer.appendChild(searchWrap);
+    layoutContainer.appendChild(calendarArea);
+    layoutContainer.appendChild(toolsArea);
+    layoutContainer.appendChild(entryArea);
+    container.appendChild(layoutContainer);
 
     async function draw() {
         try {

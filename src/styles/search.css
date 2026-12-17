@@ -1,10 +1,10 @@
 /* 検索欄(カレンダー画面の上) */
-.calendar-search {
+.calendar__search {
     display: flex;
     gap: 8px;
     margin-bottom: 12px;
 }
-.calendar-search__input {
+.calendar__search__input {
     flex: 1;
     min-height: 44px;
     padding: 0 12px;
@@ -13,6 +13,7 @@
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 8px;
+    text-align: center;
 }
 
 /* 検索結果のカード */
@@ -49,14 +50,14 @@
 }
 
 /* 検索欄と、パネルを入れる箱(パネルを置く位置の基準) */
-.calendar-search-wrap {
+.calendar__search-wrap {
     position: relative;
     z-index: 10; /* 透明な板より、手前に出す */
     margin-bottom: 12px;
 }
 
 /* 検索結果のパネル(カレンダーに重なる) */
-.calendar-search-results {
+.calendar__search-results {
     position: absolute;
     top: 100%; /* 検索欄のすぐ下 */
     left: 0;
@@ -72,7 +73,7 @@
 }
 
 /* パネルの外を押したことを受け止める、透明な板(画面全体) */
-.calendar-search-backdrop {
+.calendar__search-backdrop {
     position: fixed;
     inset: 0;
     z-index: 9; /* 検索欄(10)より後ろ、カレンダーより手前 */
