@@ -11,7 +11,7 @@ export function renderLoginView(container: HTMLElement, onSuccess: () => void): 
     //タイトル
     const title = document.createElement("div");
     title.className = "login__title";
-    title.textContent = "日記アプリ(仮)";
+    title.textContent = "日記アプリ";
 
     //メール欄
     const mailLabel = document.createElement("label");

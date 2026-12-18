@@ -14,7 +14,7 @@
 /*ダークモードの端末では、色を切り替える*/
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: 1c1c1e;
+        --bg: #1c1c1e;
         --text: #2c2c2c;
         --border: #444444;
         --accent: #6aaeea;

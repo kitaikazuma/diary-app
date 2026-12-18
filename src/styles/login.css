@@ -8,6 +8,12 @@
     gap: 12px;
 }
 
+.login__title {
+    text-align: center;
+    font-size: 40px;
+    font-weight: bold;
+}
+
 .login input {
     min-height: 44px;
     padding: 0 12px;
