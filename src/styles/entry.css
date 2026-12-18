@@ -5,6 +5,7 @@
     min-height: 240px;
     padding: 8px;
     box-sizing: border-box;
+    margin-top: 8px;
     /*スマホで入力時に画面が拡大されるのを防ぐ*/
     font-size: 16px;
 }
@@ -19,7 +20,7 @@
     display: inline-block;
     padding: 0.5em 1em;
     text-decoration: none;
-    background: #ffffff;
+    background: var(--bg);
 }
 
 .entry__actions {
@@ -39,7 +40,7 @@
     /*追加*/
     border: 2px solid;
     border-radius: 14px;
-    background: #fff;
+    background: var(--bg);
 }
 
 .entry__satisfaction {
@@ -47,9 +48,9 @@
 }
 
 .entry__mode-btn--active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
+    background: var(--accent) !important;
+    color: var(--text);
+    border-color: var(--text);
 }
 
 .entry__field-label {
@@ -107,6 +108,8 @@
     font-size: 13px;
     border-radius: 8px;
     border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--text);
 }
 
 @media (min-width: 768px) {
