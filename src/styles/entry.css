@@ -3,8 +3,6 @@
 .entry__maintext {
     width: 100%;
     min-height: 240px;
-    padding: 8px;
-    box-sizing: border-box;
     margin-top: 8px;
     /*スマホで入力時に画面が拡大されるのを防ぐ*/
     font-size: 16px;
@@ -25,45 +23,55 @@
 
 .entry__actions {
     display: flex;
+    align-items: center;
     gap: 8px;
     margin-top: 12px;
 }
 
+/*自由記述/項目ごとの切り替え:下線タブ*/
 .entry__mode {
     display: flex;
-    gap: 4px;
+    gap: 20px;
     margin: 12px 0;
+    border-bottom: 1px solid var(--line);
 }
 
 .entry__mode-btn {
-    flex: 1;
-    /*追加*/
-    border: 2px solid;
-    border-radius: 14px;
-    background: var(--bg);
+    min-height: 40px;
+    padding: 0 2px;
+    margin-bottom: -1px; /*下線を、枠線の上に重ねる*/
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--text-muted);
+}
+.entry__mode-btn:hover {
+    background-color: transparent;
+    color: var(--text);
+}
+.entry__mode-btn--active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
 }
 
 .entry__satisfaction {
     text-align: left;
-}
-
-.entry__mode-btn--active {
-    background: var(--accent) !important;
-    color: var(--text);
-    border-color: var(--text);
+    border-bottom: 1px solid;
 }
 
 .entry__field-label {
-    margin-top: 2px;
-    font-weight: bold;
+    margin-top: 16px;
+    font-size: 0.85rem;
+    font-weight: normal;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    border-bottom: 1px solid;
 }
 
 .entry__field-textarea {
     width: 100%;
-    min-height: 80px;
-    padding: 8px;
-    font-size: 16px;
+    min-height: 96px;
     margin: 4px 0;
+    font-size: 16px;
 }
 
 /*タグの見た目*/
@@ -77,15 +85,15 @@
 .entry__tag {
     display: inline-flex;
     align-items: center;
-    border: none;
-    border-radius: 8px;
-    background-color: var(--today-bg);
-    padding: 0 4px 0 10px;
+    border-radius: var(--radius);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    padding: 0 2px 0 10px;
 }
 
 .entry__tag-text {
     font-size: 0.9rem;
-    line-height: 1.4;
+    line-height: 1.6;
 }
 
 .entry__tag-delete {
@@ -93,33 +101,25 @@
     height: 24px;
     padding: 0 8px;
     margin: 0;
-    border: none;
-    background: transparent;
+    color: var(--text-muted);
 }
-
 .entry__tag-delete:hover {
     background-color: transparent;
+    color: var(--danger);
 }
 
 .entry__tag-input {
     width: 50%;
     min-height: 40px;
-    padding: 0 8px;
-    font-size: 13px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background-color: var(--bg);
-    color: var(--text);
+    font-size: 16px; /*13pxだと、iPhoneで拡大される*/
 }
 
 @media (min-width: 768px) {
-    /*日記の欄の箱を最低でも欄の高さ一杯にして縦に並べる*/
     .calendar__entry-area > div {
         min-height: 100%;
         display: flex;
         flex-direction: column;
     }
-    /*自由記述の箱　余った高さを受け取る*/
     .entry__free-area {
         flex: 1;
         max-height: 480px;
@@ -127,7 +127,6 @@
         flex-direction: column;
         margin: 8px 0px;
     }
-    /*本文の欄　箱一杯に広げる*/
     .entry__maintext {
         flex: 1;
         resize: none;

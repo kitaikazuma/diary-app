@@ -7,18 +7,22 @@
 
 .calendar__weekday {
     text-align: center;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: var(--muted);
 }
 
 .calendar__day {
-    /*クリックできる目印*/
-    cursor: pointer;
-    min-height: 80px;
-    border: 1px solid var(--border);
-    padding: 4px;
-    border-radius: 6px;
+    position: relative;
+    isolation: isolate; /*丸を文字の後ろに置くため*/
+    min-height: 64px;
+    padding: 4px 2px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: transparent;
     color: var(--text);
+    text-align: center;
+    line-height: 28px;
+    cursor: pointer;
 }
 
 .calendar__header {
@@ -28,31 +32,46 @@
     margin-bottom: 8px;
 }
 
+/*今日:数字の後ろに青い丸*/
 .calendar__day--today {
-    background: var(--today-bg);
-    font-weight: bold;
+    color: var(--bg);
+    font-weight: 600;
+}
+.calendar__day--today::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+    border-radius: 50%;
+    background: var(--accent);
+    z-index: -1;
 }
 
-.calendar__day--has-entry {
-    position: relative;
-}
-
-/*日記がある日の目印*/
+/*日記がある日:数字の下に小さな点*/
 .calendar__day--has-entry::after {
     content: "";
     position: absolute;
-    right: 6px;
-    bottom: 6px;
-    width: 8px;
-    height: 8px;
+    left: 50%;
+    bottom: 8px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
     border-radius: 50%;
     background: var(--accent);
+}
+
+.calendar__menu-btn {
+    border: 1px solid;
+    border-radius: 16px;
+    color: var(--text);
 }
 
 @media (min-width: 768px) {
     .calendar__layout-container {
         display: grid;
-        /* 左: 500px で固定、右: 残り全部(縮んでもよい) */
         grid-template-columns: 500px minmax(0, 1fr);
         grid-template-rows: auto auto auto minmax(0, 1fr);
         gap: 12px 24px;
@@ -65,15 +84,15 @@
         grid-column: 1;
     }
 
+    /*右の日記欄:背景と角丸をやめて、細い縦線で区切る*/
     .calendar__entry-area {
-        background-color: rgb(255, 255, 255);
         grid-column: 2;
         grid-row: 1 / span 4;
-        min-width: 0; /* ← 足す: 中身の幅に押されない */
+        min-width: 0;
         min-height: 0;
         overflow-y: auto;
-        border-radius: 8px;
-        padding: 4px;
+        padding: 4px 4px 4px 24px;
+        border-left: 1px solid var(--line);
     }
 
     .calendar__search-results {
@@ -84,13 +103,17 @@
 
 /*スマホ画面調整*/
 @media (max-width: 600px) {
-    .calendar {
-        gap: 2px;
-    }
-
     .calendar__day {
         min-height: 48px;
-        padding: 2px;
+        padding: 4px 2px;
         font-size: 0.9rem;
+    }
+    .calendar__day--today::before {
+        top: 8px;
+        left: 60%;
+        width: 20px;
+        height: 20px;
+        margin-left: -14px;
+        border-radius: 50%;
     }
 }

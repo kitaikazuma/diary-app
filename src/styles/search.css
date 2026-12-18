@@ -6,28 +6,20 @@
 }
 .calendar__search__input {
     flex: 1;
-    min-height: 44px;
-    padding: 0 12px;
     font-size: 16px;
-    color: inherit;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
     text-align: center;
 }
 
-/* 検索結果のカード */
+/* 検索結果のカード:枠をやめて、下線だけの一覧にする */
 .search__card {
     display: block;
-    margin-bottom: 8px;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
     color: inherit;
     text-decoration: none;
 }
 .search__card:hover {
-    background: var(--today-bg);
+    background: var(--hover-bg);
 }
 .search__date {
     font-weight: bold;
@@ -46,37 +38,35 @@
     margin: 24px 0;
 }
 .search__message--error {
-    color: #d33;
+    color: var(--danger);
 }
 
-/* 検索欄と、パネルを入れる箱(パネルを置く位置の基準) */
 .calendar__search-wrap {
     position: relative;
-    z-index: 10; /* 透明な板より、手前に出す */
+    z-index: 10;
     margin-bottom: 12px;
 }
 
 /* 検索結果のパネル(カレンダーに重なる) */
 .calendar__search-results {
     position: absolute;
-    top: 100%; /* 検索欄のすぐ下 */
+    top: 100%;
     left: 0;
     right: 0;
     margin-top: 4px;
-    max-height: 60vh; /* 画面の高さの6割まで。超えたらスクロール */
+    max-height: 60vh;
     overflow-y: auto;
-    padding: 12px;
-    background: var(--bg); /* 後ろが透けないように、色を付ける */
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    padding: 4px 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
-/* パネルの外を押したことを受け止める、透明な板(画面全体) */
 .calendar__search-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 9; /* 検索欄(10)より後ろ、カレンダーより手前 */
+    z-index: 9;
 }
 
 .search__tags {
@@ -89,6 +79,7 @@
 .search__tag {
     font-size: 0.8rem;
     padding: 2px 8px;
-    border-radius: 8px;
-    background-color: var(--today-bg);
+    border-radius: var(--radius);
+    background-color: var(--accent-soft);
+    color: var(--accent);
 }

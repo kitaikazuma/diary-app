@@ -157,6 +157,7 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
 
     //ウィークリー画面移行ボタン
     const weekBtn = document.createElement("button");
+    weekBtn.className = "btn-primary";
     weekBtn.textContent = "今週のまとめ";
     weekBtn.addEventListener("click", () => {
         location.hash = `#/week/${getWeekStart(getTodayString())}`;
@@ -164,6 +165,7 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
 
     //サマリーリスト遷移ボタン
     const summaryListBtn = document.createElement("button");
+    summaryListBtn.className = "btn-primary";
     summaryListBtn.textContent = "一覧";
     //ボタンのイベント登録
     summaryListBtn.addEventListener("click", () => {
@@ -172,6 +174,7 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
 
     //ログアウトボタン
     const logoutBtn = document.createElement("button");
+    logoutBtn.className = "btn-danger";
     logoutBtn.textContent = "ログアウト";
     logoutBtn.addEventListener("click", async () => {
         closeMenu();

@@ -263,10 +263,12 @@ export async function renderEntryView(
     //保存ボタン
     const saveBtn = document.createElement("button");
     saveBtn.className = "entry__save-btn";
+    saveBtn.classList = "btn-primary";
     saveBtn.textContent = "保存";
     //削除ボタン
     const deleteBtn = document.createElement("button");
     deleteBtn.className = "entry__delete-btn";
+    deleteBtn.classList = "btn-danger";
     deleteBtn.textContent = "削除";
     //保存・削除ボタンを入れる箱
     const actions = document.createElement("div");

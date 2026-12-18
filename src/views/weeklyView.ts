@@ -145,6 +145,7 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
     //保存ボタン
     const saveBtn = document.createElement("button");
     saveBtn.className = "weekly__save-btn";
+    saveBtn.classList = "btn-primary";
     saveBtn.textContent = "保存";
     saveBtn.addEventListener("click", async () => {
         //入力欄の内容を集める
