@@ -9,6 +9,8 @@
     --accent-soft: #e6f0fb;
     --hover-bg: #f0f4fa;
     --danger: #c0392b;
+    --sat: #2b6cb0;
+    --sun: #d64545;
     --radius: 2px;
 
     /*他のCSSが使っている古い名前(同じ色を指す別名)*/
@@ -28,6 +30,8 @@
         --accent-soft: #1f3347;
         --hover-bg: #2c2c2e;
         --danger: #ff6b5e;
+        --sat: #7ab3ff;
+        --sun: #ff7b72;
     }
 }
 

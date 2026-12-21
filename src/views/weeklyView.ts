@@ -1,6 +1,6 @@
 //週のまとめ画面
 import { generateSummary, getSummary, updateSummary } from "../api/summaries";
-import { addDays, formatMonthDay } from "../utils/date";
+import { addDays, formatMonthDay, getTodayString, getWeekStart } from "../utils/date";
 import "../styles/weekly.css";
 
 //日記のサンプルが少ないとする閾値
@@ -26,10 +26,34 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
         location.hash = `#/week/${addDays(weekStart, -7)}`;
     });
 
+    //タイトル
+    const weekWrap = document.createElement("div");
+    weekWrap.className = "weekly__title-wrap";
     //対象の週
     const weekTitle = document.createElement("div");
     weekTitle.className = "weekly__title";
     weekTitle.textContent = `${weekStart.slice(0, 4)}年${formatMonthDay(weekStart)} 〜 ${formatMonthDay(weekEnd)}`;
+    //
+    const dateInput = document.createElement("input");
+    dateInput.type = "date";
+    dateInput.className = "weekly__date-input";
+    dateInput.value = weekStart;
+    dateInput.max = getTodayString();
+    dateInput.setAttribute("aria-label", "週を選ぶ");
+    dateInput.addEventListener("change", () => {
+        //からの時は何もしない
+        if (!dateInput.value) return;
+        location.hash = `#/week/${getWeekStart(dateInput.value)}`;
+    });
+    //イベント登録
+    weekWrap.addEventListener("click", () => {
+        try {
+            dateInput.focus({ preventScroll: true }); //▼に回る表示のため
+            dateInput.showPicker();
+        } catch {
+            //開けない場合は何もしない
+        }
+    });
 
     const nextWeekBtn = document.createElement("button");
     nextWeekBtn.className = "weekly__next-week-btn";
@@ -37,6 +61,8 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
     nextWeekBtn.addEventListener("click", () => {
         location.hash = `#/week/${addDays(weekStart, 7)}`;
     });
+    weekWrap.appendChild(weekTitle);
+    weekWrap.appendChild(dateInput);
 
     //警告文
     const attention = document.createElement("div");
@@ -46,7 +72,7 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
     const nav = document.createElement("div");
     nav.className = "weekly__nav";
     nav.appendChild(prevWeekBtn);
-    nav.appendChild(weekTitle);
+    nav.appendChild(weekWrap);
     nav.appendChild(nextWeekBtn);
 
     //メッセージ表示欄(エラーや、保存完了)

@@ -5,10 +5,23 @@
     gap: 4px;
 }
 
+/*日曜の列と土曜の列*/
+.calendar > :nth-child(7n + 1) {
+    --day-color: var(--sun);
+}
+
+.calendar > :nth-child(7n) {
+    --day-color: var(--sat);
+}
+
+.calendar > .calendar__day--holiday {
+    --day-color: var(--sun);
+}
+
 .calendar__weekday {
     text-align: center;
     font-size: 0.8rem;
-    color: var(--muted);
+    color: var(--day-color, var(--muted));
 }
 
 .calendar__day {
@@ -19,7 +32,7 @@
     border: 1px solid var(--line);
     border-radius: 16px;
     background: transparent;
-    color: var(--text);
+    color: var(--day-color, var(--text));
     text-align: center;
     line-height: 28px;
     cursor: pointer;
@@ -35,7 +48,7 @@
 /*今日:セルを塗りつぶす*/
 .calendar__day--today {
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--day-color, var(--accent));
     font-weight: 600;
 }
 

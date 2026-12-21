@@ -11,6 +11,8 @@ import { clearAllDrafts } from "../api/draft";
 const now = new Date();
 let viewYear = now.getFullYear();
 let viewMonth = now.getMonth(); // 0始まり
+//今選んでる日付
+let selectedDate = getTodayString();
 //
 let searchQuery: string = "";
 //パネルを開いているか
@@ -23,8 +25,6 @@ type CalendarViewOptions = {
 export function renderCalendarView(container: HTMLElement, options: CalendarViewOptions): void {
     //日記があるかの判定
     let currentEntry: EntryViewHandle | null = null;
-    //今選んでる日付
-    let selectedDate = getTodayString();
     //検索欄追加
     const searchForm = document.createElement("form");
     searchForm.className = "calendar__search";
@@ -119,6 +119,7 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
                         //記述欄を更新する
                         renderEntryArea(date);
                     } else {
+                        selectedDate = date;
                         //スマホ版なら記述画面に遷移
                         location.hash = `#/entry/${date}`;
                     }
@@ -162,9 +163,9 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
     //ウィークリー画面移行ボタン
     const weekBtn = document.createElement("button");
     weekBtn.className = "btn-primary";
-    weekBtn.textContent = "今週のまとめ";
+    weekBtn.textContent = "この週のまとめ";
     weekBtn.addEventListener("click", () => {
-        location.hash = `#/week/${getWeekStart(getTodayString())}`;
+        location.hash = `#/week/${getWeekStart(selectedDate)}`;
     });
 
     //サマリーリスト遷移ボタン

@@ -1,6 +1,7 @@
 //カレンダー作成ファイル
 
 import type { Entry } from "../types/diary";
+import * as holiday_jp from "@holiday-jp/holiday_jp";
 import {
     addMonths,
     getDaysInMonth,
@@ -77,7 +78,17 @@ export function renderCalendar(container: HTMLElement, options: CalendarOptions)
         if (dateStr === options.selectedDate) {
             dayCell.classList.add("calendar__day--selected");
         }
-        //
+
+        //祝日判定する
+        const date = new Date(options.year, options.month, day);
+        if (holiday_jp.isHoliday(date)) {
+            //trueならクラスを追加
+            dayCell.classList.add("calendar__day--holiday");
+            //マウスを乗せたときに祝日の名前を出す
+            dayCell.title = holiday_jp.between(date, date)[0]?.name ?? "";
+        }
+
+        //日記がある日を判定する
         if (entryDates.has(dateStr)) {
             dayCell.classList.add("calendar__day--has-entry");
         }
@@ -127,7 +138,7 @@ export function renderCalendar(container: HTMLElement, options: CalendarOptions)
     });
     //----------------------------
 
-    function ChangeSelect(target: HTMLElement) {
+    function changeSelect(target: HTMLElement) {
         //.calendar__day--selectedが付いているクラスを探す
         const lastCell = document.querySelector(".calendar__day--selected");
         //クラスを外す
@@ -150,7 +161,7 @@ export function renderCalendar(container: HTMLElement, options: CalendarOptions)
         //falseが返ってきたら(破棄を断った場合)、選択は動かさない
         if (options.onSelectDate(date) === false) return;
         //選んだセルに、丸を付け替える
-        ChangeSelect(target);
+        changeSelect(target);
     });
 
     //今日に戻るボタンの処理
