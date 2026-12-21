@@ -153,3 +153,10 @@ textarea:focus {
     background-origin: content-box;
     background-attachment: local; /*文字と一緒に線もスクロールする*/
 }
+
+/*スマホの設定*/
+@media (max-width: 600px) {
+    #app {
+        max-width: 100%;
+    }
+}

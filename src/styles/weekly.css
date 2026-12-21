@@ -87,3 +87,43 @@
     pointer-events: none; /*押しは、外側の箱が受ける*/
     font-size: 16px;
 }
+
+/*折り返さない*/
+.weekly__title,
+.weekly__prev-week-btn,
+.weekly__next-week-btn {
+    white-space: nowrap;
+}
+/*更新日時などは/のところで折り返す*/
+.weekly__info {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+/*スマホの設定*/
+@media (max-width: 600px) {
+    .weekly__nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "title title"
+            "prev next";
+        row-gap: 4px;
+    }
+    .weekly__title-wrap {
+        grid-area: title;
+        justify-self: center;
+    }
+    .weekly__prev-week-btn {
+        grid-area: prev;
+        justify-self: start;
+    }
+    .weekly__next-week-btn {
+        grid-area: next;
+        justify-self: end;
+    }
+    .weekly__textarea {
+        width: 100%;
+        min-height: 400px;
+        font-size: 16px;
+    }
+}
