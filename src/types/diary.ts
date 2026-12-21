@@ -26,6 +26,7 @@ export type EntryInput = Omit<Entry, "id" | "createdAt" | "updatedAt">;
 //週次サマリー1週間分
 export interface WeeklySummary {
     weekStart: string;
+    summary: string;
     did: string;
     regret: string;
     insight: string;
@@ -46,3 +47,8 @@ export type WeeklySummaryFields = Pick<
 >;
 
 export type EntryFields = Pick<WeeklySummary, "did" | "regret" | "insight" | "worry">;
+
+//編集して保存できる項目(新しい形は summary、昔の形は6項目)
+export type WeeklySummaryEdit = Partial<
+    Pick<WeeklySummary, "summary" | "did" | "regret" | "growth" | "stuck" | "worry" | "advice">
+>;

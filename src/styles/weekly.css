@@ -16,10 +16,12 @@
 
 .weekly__textarea {
     width: 100%;
-    min-height: 96px;
-    padding: 8px;
+    min-height: 196px;
     font-size: 16px;
-    line-height: 1.6;
+}
+
+.weekly__textarea--summary {
+    min-height: 240px;
 }
 
 .weekly__actions {

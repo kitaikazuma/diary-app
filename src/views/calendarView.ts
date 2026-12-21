@@ -23,6 +23,8 @@ type CalendarViewOptions = {
 export function renderCalendarView(container: HTMLElement, options: CalendarViewOptions): void {
     //日記があるかの判定
     let currentEntry: EntryViewHandle | null = null;
+    //今選んでる日付
+    let selectedDate = getTodayString();
     //検索欄追加
     const searchForm = document.createElement("form");
     searchForm.className = "calendar__search";
@@ -107,11 +109,12 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
                 year: viewYear,
                 month: viewMonth,
                 entries,
+                selectedDate,
                 onSelectDate: (date) => {
                     if (isWide()) {
                         //変更があり、破棄しないなら、何もしない
                         if (!confirmDiscard()) {
-                            return;
+                            return false;
                         }
                         //記述欄を更新する
                         renderEntryArea(date);
@@ -119,6 +122,7 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
                         //スマホ版なら記述画面に遷移
                         location.hash = `#/entry/${date}`;
                     }
+                    return true;
                 },
                 onChangeMonth: (y, m) => {
                     viewYear = y;
@@ -324,6 +328,8 @@ export function renderCalendarView(container: HTMLElement, options: CalendarView
 
     //entryViewを初期化して再表示する関数
     async function renderEntryArea(date: string): Promise<void> {
+        //選択中の日付を覚える
+        selectedDate = date;
         //この呼び出しの番号
         const token = ++entryToken;
         let handle: EntryViewHandle;

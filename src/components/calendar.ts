@@ -13,7 +13,8 @@ type CalendarOptions = {
     year: number;
     month: number;
     entries: Entry[];
-    onSelectDate: (date: string) => void; //日付をクリックした時に呼ぶ
+    selectedDate: string; //選択中の日付
+    onSelectDate: (date: string) => boolean; //日付をクリックした時に呼ぶ
     onChangeMonth: (year: number, month: number) => void; //前月・次月ボタンを押したとき
 };
 
@@ -68,9 +69,13 @@ export function renderCalendar(container: HTMLElement, options: CalendarOptions)
         dayCell.textContent = String(day);
         //年・月・日→ YYYY-MM-DDに並べ替える
         dayCell.dataset.date = dateStr;
-        //今日の日付なら目立たせる
+        //今日の日付なら、セルに色を付ける
         if (dateStr === today) {
             dayCell.classList.add("calendar__day--today");
+        }
+        //選択中の日付なら、丸を付ける
+        if (dateStr === options.selectedDate) {
+            dayCell.classList.add("calendar__day--selected");
         }
         //
         if (entryDates.has(dateStr)) {
@@ -122,6 +127,15 @@ export function renderCalendar(container: HTMLElement, options: CalendarOptions)
     });
     //----------------------------
 
+    function ChangeSelect(target: HTMLElement) {
+        //.calendar__day--selectedが付いているクラスを探す
+        const lastCell = document.querySelector(".calendar__day--selected");
+        //クラスを外す
+        lastCell?.classList.remove("calendar__day--selected");
+        //付け替える
+        target.classList.add("calendar__day--selected");
+    }
+
     //---カレンダーのマスを押したときの処理---
     calendar.addEventListener("click", (e) => {
         //押された場所から一番近い日付マスを探す
@@ -132,9 +146,11 @@ export function renderCalendar(container: HTMLElement, options: CalendarOptions)
         }
         //日付データ
         const date = target.dataset.date;
-        if (date) {
-            options.onSelectDate(date);
-        }
+        if (!date) return;
+        //falseが返ってきたら(破棄を断った場合)、選択は動かさない
+        if (options.onSelectDate(date) === false) return;
+        //選んだセルに、丸を付け替える
+        ChangeSelect(target);
     });
 
     //今日に戻るボタンの処理

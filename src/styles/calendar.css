@@ -32,12 +32,19 @@
     margin-bottom: 8px;
 }
 
-/*今日:数字の後ろに青い丸*/
+/*今日:セルを塗りつぶす*/
 .calendar__day--today {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.calendar__day--selected {
     color: var(--bg);
     font-weight: 600;
 }
-.calendar__day--today::before {
+
+.calendar__day--selected::before {
     content: "";
     position: absolute;
     top: 4px;
@@ -115,5 +122,9 @@
         height: 20px;
         margin-left: -14px;
         border-radius: 50%;
+    }
+
+    .header-title {
+        font-size: 15px;
     }
 }

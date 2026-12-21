@@ -1,11 +1,12 @@
-import type { WeeklySummary, WeeklySummaryFields } from "../types/diary";
+import type { WeeklySummary, WeeklySummaryEdit } from "../types/diary";
 import { supabase } from "./supabase";
 
 const COLUMNS =
-    "week_start, did, regret, growth, stuck, worry, advice, entry_count, model, created_at, updated_at";
+    "week_start, summary, did, regret, growth, stuck, worry, advice, entry_count, model, created_at, updated_at";
 
 type SummaryRow = {
     week_start: string;
+    summary: string;
     did: string;
     regret: string;
     insight: string;
@@ -22,6 +23,7 @@ type SummaryRow = {
 function toSummary(row: SummaryRow): WeeklySummary {
     return {
         weekStart: row.week_start,
+        summary: row.summary,
         did: row.did,
         regret: row.regret,
         insight: row.insight,
@@ -66,7 +68,7 @@ export async function generateSummary(weekStart: string): Promise<WeeklySummary>
 }
 
 //自分で編集した内容を保存
-export async function updateSummary(weekStart: string, fields: WeeklySummaryFields): Promise<void> {
+export async function updateSummary(weekStart: string, fields: WeeklySummaryEdit): Promise<void> {
     const { error } = await supabase
         .from("weekly_summaries")
         .update({ ...fields, updated_at: new Date().toISOString() })

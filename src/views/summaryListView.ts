@@ -132,18 +132,8 @@ function createCard(s: WeeklySummary): HTMLElement {
     return card;
 }
 
-//プレビュー用に、まとめの冒頭を1行だけ取り出す
+//プレビュー用に、まとめの文章を返す(長さは、CSSで3行に切る)
 function makePreview(s: WeeklySummary): string {
-    //内容のある、最初の項目を使う
-    const source = [s.did, s.growth, s.regret, s.stuck, s.worry, s.advice].find(
-        (text) => text.trim() !== "",
-    );
-    if (!source) return "（内容なし）";
-
-    //最初の1行を取り出し(結果を変数に入れる)、先頭の「・」を外す
-    const firstLine = source
-        .trim()
-        .split("\n")[0]
-        .replace(/^・\s*/, "");
-    return firstLine.length > 60 ? firstLine.slice(0, 60) + "…" : firstLine;
+    const text = s.summary.trim();
+    return text === "" ? "（内容なし）" : text;
 }

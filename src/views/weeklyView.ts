@@ -1,18 +1,7 @@
 //週のまとめ画面
 import { generateSummary, getSummary, updateSummary } from "../api/summaries";
-import type { WeeklySummaryFields } from "../types/diary";
 import { addDays, formatMonthDay } from "../utils/date";
 import "../styles/weekly.css";
-
-//6つの項目(キーと、表示名)
-const FIELDS: { key: keyof WeeklySummaryFields; label: string }[] = [
-    { key: "did", label: "やったこと" },
-    { key: "regret", label: "反省点" },
-    { key: "growth", label: "成長したこと" },
-    { key: "stuck", label: "行き詰まっていること" },
-    { key: "worry", label: "悩み" },
-    { key: "advice", label: "アドバイス" },
-];
 
 //日記のサンプルが少ないとする閾値
 const LOW_ENTRY_LIMIT = 2;
@@ -111,7 +100,7 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
         emptyText.textContent = "この週のまとめは、まだありません";
 
         const createBtn = document.createElement("button");
-        createBtn.className = "weekly__create-btn";
+        createBtn.className = "weekly__create-btn btn-primary";
         createBtn.textContent = "まとめを作る";
         createBtn.addEventListener("click", () => generate(createBtn));
 
@@ -121,41 +110,25 @@ export async function renderWeeklyView(container: HTMLElement, weekStart: string
     }
 
     //---まとめがあるとき---//
-    //6項目の「ラベル+入力欄」を、ループで作る
-    const inputs: { key: keyof WeeklySummaryFields; el: HTMLTextAreaElement }[] = [];
-    for (const field of FIELDS) {
-        const label = document.createElement("div");
-        label.className = "weekly__label";
-        label.textContent = field.label;
-
-        const textarea = document.createElement("textarea");
-        textarea.className = "weekly__textarea";
-        textarea.value = summary[field.key];
-
-        inputs.push({ key: field.key, el: textarea });
-        container.appendChild(label);
-        container.appendChild(textarea);
-    }
-
     if (summary.entryCount < LOW_ENTRY_LIMIT) {
         attention.textContent = `※日記が${summary.entryCount}件と少ないため、まとめの内容が薄くなることがあります`;
         attention.hidden = false;
     }
 
+    const summaryArea = document.createElement("textarea");
+    summaryArea.className = "weekly__textarea";
+    summaryArea.value = summary.summary;
+    container.appendChild(summaryArea);
+
     //保存ボタン
     const saveBtn = document.createElement("button");
-    saveBtn.className = "weekly__save-btn";
-    saveBtn.classList = "btn-primary";
+    saveBtn.className = "weekly__save-btn btn-primary";
     saveBtn.textContent = "保存";
     saveBtn.addEventListener("click", async () => {
-        //入力欄の内容を集める
-        const fields = {} as WeeklySummaryFields;
-        for (const { key, el } of inputs) {
-            fields[key] = el.value;
-        }
+        //連打防止
         saveBtn.disabled = true;
         try {
-            await updateSummary(weekStart, fields);
+            await updateSummary(weekStart, { summary: summaryArea.value });
             showMessage("保存しました", false);
         } catch {
             showMessage("保存に失敗しました。通信状況を確認して、もう一度試してください", true);

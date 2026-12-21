@@ -34,6 +34,10 @@
 .list__card-preview {
     margin-top: 4px;
     overflow-wrap: anywhere; /* 長い文字列でも、はみ出さずに折り返す */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 .list__message {
     margin: 24px 0;
